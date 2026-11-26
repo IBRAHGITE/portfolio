@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, HostListener, ChangeDetectionStrategy, AfterViewInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, HostListener, ChangeDetectionStrategy, AfterViewInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { MaterialModule } from '../../material.module';
 import { Pipe, PipeTransform } from '@angular/core';
@@ -126,6 +126,7 @@ export class AppComponent implements AfterViewInit, OnDestroy{
   displayedRole = '';
   isDeleting = false;
   typingSpeed = 100;
+  projectVisible: Set<string> = new Set();
 
   // Statistiques à afficher
   stats: Stat[] = [
@@ -153,6 +154,7 @@ export class AppComponent implements AfterViewInit, OnDestroy{
     private sanitizer: DomSanitizer,
     private snackBar: MatSnackBar,
     private http: HttpClient,
+    private cdr: ChangeDetectorRef,
   ) {}
   transform(url: string): SafeResourceUrl {
     return this.sanitizer.bypassSecurityTrustResourceUrl(url);
@@ -775,7 +777,7 @@ get sortedExperiences(): Experience[] {
     if (this.isDeleting && this.displayedRole === '') {
       this.isDeleting = false;
       this.currentRoleIndex = (this.currentRoleIndex + 1) % this.roles.length;
-
+      this.cdr.markForCheck();   // 👈
       this.typingTimeout = setTimeout(() => this.typewriterEffect(), 500);
       return;
     }
@@ -786,8 +788,16 @@ get sortedExperiences(): Experience[] {
       this.displayedRole = currentRole.substring(0, this.displayedRole.length + 1);
     }
 
-    const speed = this.isDeleting ? 50 : this.typingSpeed;
+    this.cdr.markForCheck();   // 👈 force Angular à rafraîchir la vue
 
+    const speed = this.isDeleting ? 50 : this.typingSpeed;
     this.typingTimeout = setTimeout(() => this.typewriterEffect(), speed);
+  }
+
+  onProjectVisible(project: Project, entry: IntersectionObserverEntry) {
+    if (entry.isIntersecting) {
+      this.projectVisible.add(project.url);
+      this.cdr.markForCheck();
+    }
   }
 }

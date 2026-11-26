@@ -33,12 +33,6 @@
 
     <!-- Actions -->
     <div class="nav-actions">
-      <!-- Bouton CTA -->
-      <!-- <button class="btn-contact" (click)="scrollToSection('contact')">
-        <mat-icon>chat</mat-icon>
-        <span>Contactez-moi</span>
-      </button> -->
-
       <!-- Menu Toggle -->
       <button class="menu-toggle"
               (click)="toggleMenu()"
@@ -179,7 +173,7 @@
             </div>
             <div class="floating-badge badge-5">
               <mat-icon>cloud</mat-icon>
-              <span>Fast API</span>
+              <span>Rest API</span>
             </div>
             <div class="floating-badge badge-6">
               <mat-icon>dns</mat-icon>
@@ -498,8 +492,16 @@
     <p  class="section-subtitle">Une sélection de mes réalisations</p>
     <div class="projects-grid">
       <div class="project-card" *ngFor="let project of projects">
-        <div class="project-iframe">
+        <!-- <div class="project-iframe">
           <iframe [src]="project.url | safeUrl" frameborder="0"></iframe>
+        </div> -->
+        <div class="project-iframe">
+          <iframe [src]="project.url | safeUrl"
+            loading="lazy"
+            referrerpolicy="no-referrer"
+            sandbox="allow-scripts allow-same-origin"
+            frameborder="0">
+          </iframe>
         </div>
         <div class="project-content">
           <div class="project-header">
